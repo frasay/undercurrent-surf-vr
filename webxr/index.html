@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Undercurrent — SURF VR | High-Noon Outer-Reef WebXR Surf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;900&family=Syne:wght@800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --uc-abyss: #03152e;
+      --uc-indigo: #072852;
+      --uc-teal: #087a8c;
+      --uc-cyan: #20e2d2;
+      --uc-coral: #eb5d46;
+      --uc-bone: #fdf5e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--uc-abyss);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--uc-bone);
+      -webkit-font-smoothing: antialiased;
+    }
+    canvas { display: block; }
+
+    /* Electric high-noon deep-ocean veil over live WebGL coral reef */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 20;
+      background:
+        radial-gradient(ellipse 80% 54% at 50% 18%, rgba(32, 226, 210, 0.24), transparent 64%),
+        radial-gradient(ellipse 95% 80% at 50% 100%, rgba(7, 40, 82, 0.62), rgba(3, 21, 46, 0.84));
+      backdrop-filter: blur(7px) saturate(1.18);
+      -webkit-backdrop-filter: blur(7px) saturate(1.18);
+    }
+    #overlay.hidden { display: none; }
+
+    /* Topographic Bathymetry Graphic Print Poster Shell */
+    .topo-shell {
+      position: relative;
+      max-width: 685px;
+      width: 100%;
+      text-align: center;
+      padding: 32px 30px 24px;
+      border-radius: 18px;
+      background: linear-gradient(
+        180deg,
+        rgba(5, 30, 62, 0.86) 0%,
+        rgba(4, 22, 46, 0.92) 56%,
+        rgba(3, 16, 36, 0.96) 100%
+      );
+      border: 1.5px solid rgba(32, 226, 210, 0.42);
+      box-shadow:
+        0 34px 86px rgba(1, 10, 22, 0.68),
+        0 0 42px rgba(32, 226, 210, 0.14),
+        inset 0 1px 0 rgba(253, 245, 230, 0.22);
+      overflow: hidden;
+    }
+
+    /* Animated subtle bathymetry reef-shelf contour lines behind the card */
+    .topo-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.36;
+      z-index: 1;
+    }
+    .topo-bg svg { width: 100%; height: 100%; display: block; }
+
+    .topo-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Depth gauge eyebrow */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--uc-cyan);
+      margin-bottom: 10px;
+    }
+    .eyebrow .sep {
+      width: 14px;
+      height: 1.5px;
+      background: var(--uc-coral);
+    }
+
+    /* Split-level water-refracted UNDERCURRENT wordmark */
+    .title-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 2px 0 12px;
+    }
+
+    h1.title-uc {
+      font-family: 'Syne', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(36px, 7.2vw, 62px);
+      line-height: 0.98;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 6px;
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #fdf5e6 38%,
+        #7bf7ea 54%,
+        #20e2d2 74%,
+        #0aa8b8 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter:
+        drop-shadow(0 2px 0 rgba(235, 93, 70, 0.85))
+        drop-shadow(0 8px 22px rgba(0, 0, 0, 0.55));
+      user-select: none;
+    }
+
+    /* Subtle shimmering reef-waterline hairline slicing below the wordmark */
+    .waterline {
+      width: min(420px, 88%);
+      height: 14px;
+      margin: 2px 0 12px;
+    }
+    .waterline-shift {
+      animation: currentSlide 6s ease-in-out infinite alternate;
+    }
+    @keyframes currentSlide {
+      0%   { transform: translateX(-8px); }
+      100% { transform: translateX(8px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .waterline-shift { animation: none; }
+    }
+
+    /* Cutting-edge 1980s SURF VR chrome sub-logo */
+    .logo-80s {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(8, 52, 92, 0.96) 0%, rgba(3, 18, 38, 0.98) 100%);
+      border: 1.5px solid rgba(32, 226, 210, 0.62);
+      box-shadow:
+        0 0 22px rgba(32, 226, 210, 0.28),
+        0 6px 16px rgba(0, 0, 0, 0.40),
+        inset 0 1px 0 rgba(253, 245, 230, 0.28);
+      margin-bottom: 14px;
+    }
+    .logo-80s .bars { display: flex; flex-direction: column; gap: 2.5px; width: 24px; }
+    .logo-80s .bars i { display: block; height: 2px; border-radius: 2px; }
+    .logo-80s .bars i:nth-child(1) { background: linear-gradient(90deg, transparent, var(--uc-cyan)); }
+    .logo-80s .bars i:nth-child(2) { background: linear-gradient(90deg, transparent, var(--uc-bone)); width: 82%; align-self: flex-end; }
+    .logo-80s .bars i:nth-child(3) { background: linear-gradient(90deg, transparent, var(--uc-coral)); width: 64%; align-self: flex-end; }
+    .logo-80s .bars.right i:nth-child(1) { background: linear-gradient(90deg, var(--uc-cyan), transparent); }
+    .logo-80s .bars.right i:nth-child(2) { background: linear-gradient(90deg, var(--uc-bone), transparent); align-self: flex-start; }
+    .logo-80s .bars.right i:nth-child(3) { background: linear-gradient(90deg, var(--uc-coral), transparent); align-self: flex-start; }
+
+    .logo-80s span {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.48em;
+      padding-left: 0.48em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #98fff5 54%, #20e2d2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.tagline {
+      max-width: 500px;
+      margin: 0 auto 12px;
+      font-size: 13.8px;
+      line-height: 1.54;
+      color: rgba(253, 245, 230, 0.84);
+    }
+
+    .vr-status {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--uc-cyan);
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      max-width: 430px;
+      margin: 0 auto 14px;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--uc-cyan) 0%, #0ea8b5 58%, #076c82 100%);
+      color: #03152e;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 14.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1.5px solid rgba(255, 255, 255, 0.52);
+      border-radius: 10px;
+      padding: 15px 22px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(32, 226, 210, 0.34);
+      transition: transform 0.13s ease, filter 0.13s ease;
+    }
+    button.primary:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.07); }
+    button.primary:disabled { opacity: 0.40; filter: saturate(0.45); cursor: not-allowed; box-shadow: none; }
+
+    button.secondary {
+      background: rgba(32, 226, 210, 0.10);
+      color: var(--uc-bone);
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: 0.04em;
+      border: 1.5px solid rgba(32, 226, 210, 0.34);
+      border-radius: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: background 0.13s ease, border-color 0.13s ease;
+    }
+    button.secondary:hover { background: rgba(32, 226, 210, 0.22); border-color: var(--uc-cyan); }
+
+    .audio-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(8, 122, 140, 0.32);
+      color: var(--uc-bone);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(32, 226, 210, 0.36);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: background 0.13s ease, border-color 0.13s ease;
+    }
+    .pill-btn::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--uc-cyan);
+      box-shadow: 0 0 8px rgba(32, 226, 210, 0.85);
+    }
+    .pill-btn.is-off {
+      color: rgba(253, 245, 230, 0.50);
+      border-color: rgba(253, 245, 230, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .pill-btn.is-off::before { background: rgba(253, 245, 230, 0.28); box-shadow: none; }
+    .pill-btn:hover { border-color: var(--uc-coral); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(32, 226, 210, 0.22);
+      text-align: left;
+    }
+    .ctrl-col h3 {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--uc-cyan);
+      margin-bottom: 4px;
+    }
+    .ctrl-col p {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: rgba(253, 245, 230, 0.78);
+    }
+    .key-strip {
+      margin-top: 10px;
+      font-size: 11px;
+      color: rgba(253, 245, 230, 0.56);
+    }
+    .key-strip code {
+      display: inline-block;
+      padding: 1px 5px;
+      margin: 0 2px;
+      border-radius: 4px;
+      background: rgba(32, 226, 210, 0.12);
+      border: 1px solid rgba(32, 226, 210, 0.24);
+      color: var(--uc-bone);
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 10.5px;
+    }
+
+    @media (max-width: 560px) {
+      .topo-shell { padding: 24px 18px 20px; }
+      .controls-grid { grid-template-columns: 1fr; text-align: center; gap: 10px; }
+    }
+
+    #floating-bar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      display: none;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      z-index: 15;
+    }
+    #floating-bar.visible { display: flex; }
+    .mini-btn {
+      background: rgba(4, 24, 52, 0.84);
+      color: var(--uc-bone);
+      font-family: 'Inter', sans-serif;
+      border: 1px solid rgba(32, 226, 210, 0.36);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .mini-btn:hover { background: rgba(8, 122, 140, 0.75); border-color: var(--uc-cyan); }
+
+    #touch-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 16;
+      user-select: none;
+      touch-action: none;
+    }
+    #touch-controls.visible { display: flex; }
+    #carve-pad {
+      position: relative;
+      width: min(320px, 84vw);
+      height: 58px;
+      background: rgba(4, 24, 52, 0.86);
+      border: 1.5px solid rgba(32, 226, 210, 0.60);
+      border-radius: 30px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--uc-bone);
+    }
+    #carve-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--uc-cyan), var(--uc-coral));
+      border: 2.5px solid var(--uc-bone);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div class="topo-shell">
+      <!-- Submerged coral reef bathymetry contour lines -->
+      <div class="topo-bg" aria-hidden="true">
+        <svg viewBox="0 0 680 560" preserveAspectRatio="xMidYMid slice" fill="none">
+          <g stroke="#20e2d2" stroke-width="1.1">
+            <path d="M-40 120 C120 70, 260 150, 420 105 C540 72, 620 115, 720 88" stroke-opacity="0.34" />
+            <path d="M-40 152 C130 105, 250 185, 430 138 C550 106, 625 148, 720 122" stroke-opacity="0.28" />
+            <path d="M-40 186 C140 144, 245 218, 438 172 C560 142, 630 182, 720 156" stroke-opacity="0.22" />
+            <path d="M-40 390 C130 350, 275 430, 450 382 C570 352, 640 395, 720 370" stroke-opacity="0.22" />
+            <path d="M-40 426 C135 388, 285 466, 462 418 C580 390, 645 432, 720 408" stroke-opacity="0.30" />
+            <ellipse cx="560" cy="110" rx="135" ry="62" stroke="#eb5d46" stroke-opacity="0.24" stroke-dasharray="5 6" />
+            <ellipse cx="120" cy="460" rx="150" ry="68" stroke="#20e2d2" stroke-opacity="0.24" stroke-dasharray="4 6" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="topo-content">
+        <div class="eyebrow">
+          <span>Outer Reef Ledge · -16m → -1m</span>
+          <span class="sep"></span>
+          <span>Left-Hander Pass</span>
+        </div>
+
+        <div class="title-stage">
+          <h1 class="title-uc">UNDERCURRENT</h1>
+          <svg class="waterline" viewBox="0 0 420 14" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ucLine" x1="0" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#072852" stop-opacity="0" />
+                <stop offset="22%" stop-color="#20e2d2" />
+                <stop offset="50%" stop-color="#fdf5e6" />
+                <stop offset="78%" stop-color="#eb5d46" />
+                <stop offset="100%" stop-color="#072852" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <g class="waterline-shift">
+              <path d="M12 7 C78 2, 144 12, 210 7 C276 2, 342 12, 408 7" stroke="url(#ucLine)" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+          </svg>
+
+          <div class="logo-80s">
+            <div class="bars"><i></i><i></i><i></i></div>
+            <span>SURF VR</span>
+            <div class="bars right"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <p class="tagline">
+          Charge a fast-drawing high-noon South Pacific left-hander over a glowing coral drop-off on a 6'6" rounded-pin quad.
+        </p>
+
+        <div id="vr-status" class="vr-status">Checking WebXR headset support…</div>
+
+        <div class="actions">
+          <button id="btn-enter-vr" class="primary" disabled>Enter VR</button>
+          <button id="btn-desktop" class="secondary">Play on Desktop / Tablet</button>
+        </div>
+
+        <div class="audio-pills">
+          <button id="btn-intro-song" class="pill-btn" type="button">Song: ON</button>
+          <button id="btn-intro-sound" class="pill-btn" type="button">Sound: ON</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-col">
+            <h3>Carve &amp; Charge</h3>
+            <p>Tilt arms rail-to-rail to pump your 6'6" quad down the left wall.</p>
+          </div>
+          <div class="ctrl-col">
+            <h3>Stall &amp; Trim</h3>
+            <p>Left Trigger stalls tail. Right Trigger trims for blistering speed.</p>
+          </div>
+          <div class="ctrl-col">
+            <h3>Lineup &amp; Menu</h3>
+            <p>A / X resets out back. Left Stick opens Settings (Left/Right).</p>
+          </div>
+        </div>
+
+        <div class="key-strip">
+          Desktop: <code>A/D</code> carve · <code>S/W</code> stall/trim · <code>1</code> swell · <code>J</code> song · <code>N</code> sound · <code>R</code> reset · <code>M</code> menu
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="floating-bar">
+    <button id="btn-reenter-vr" class="mini-btn" style="display:none;">Enter VR</button>
+    <button id="btn-wave" class="mini-btn">Swell: Ledge Session (3.2m)</button>
+    <button id="btn-song" class="mini-btn">Song: ON</button>
+    <button id="btn-sound" class="mini-btn">Sound: ON</button>
+    <button id="btn-lineup" class="mini-btn">Out Back (R)</button>
+    <button id="btn-menu" class="mini-btn">Settings (M)</button>
+  </div>
+
+  <div id="touch-controls">
+    <div id="carve-pad">
+      <span>◀ CARVE LEFT</span>
+      <span>CARVE RIGHT ▶</span>
+      <div id="carve-knob"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
