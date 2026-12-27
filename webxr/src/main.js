@@ -65,6 +65,13 @@ supBoard.onWipedOut = (reason = 'wave') => {
 supBoard.onReset = () => {
   boardHud.showToast('OUT BACK — FEEL THE REEF DRAW UNDER YOUR QUAD', 2.2);
 };
+supBoard.onBuoyBounce = (impactSpeed = 4.0) => {
+  const strength = Math.min(1.0, Math.max(0.75, impactSpeed / 6.0));
+  xrRig.pulseBothHaptics(strength, 175);
+  if (coastalAudio.triggerBuoyThud) coastalAudio.triggerBuoyThud(strength);
+  else coastalAudio.triggerSplash(0.90);
+  boardHud.showToast('THUD! BOUNCED OFF THE CHANNEL BUOY', 1.6);
+};
 
 boardHud.showToast('UNDERCURRENT · LEFT-HANDER REEF PASS · TRIGGERS STALL/TRIM', 4.0);
 
