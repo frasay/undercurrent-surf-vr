@@ -1,3 +1,4 @@
+import { initQuiverSelector } from './quiverUi.js';
 import * as THREE from 'three';
 import { GameSettings } from './gameSettings.js';
 import { WaveField } from './waveField.js';
@@ -113,6 +114,10 @@ function syncUIWithSettings() {
 }
 settings.onChange(syncUIWithSettings);
 syncUIWithSettings();
+initQuiverSelector(settings, (spec) => {
+  boardHud.showToast(`BOARD SWAPPED: ${spec.name.toUpperCase()}`, 2.4);
+  trackEvent('board_selected', { board_id: spec.id, board_name: spec.name });
+});
 
 if (btnWave) btnWave.addEventListener('click', () => settings.cycleWavePreset());
 if (btnSong) btnSong.addEventListener('click', () => settings.toggleSong());

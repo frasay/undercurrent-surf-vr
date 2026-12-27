@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const MENU_ITEMS = 7;
+const MENU_ITEMS = 8;
 
 /**
  * Diegetic 3D board-nose HUD in vintage 1970s San Francisco parchment & burnt-orange palette:
@@ -118,7 +118,8 @@ export class BoardHud {
       case 3: this.settings.cycleHorizonTilt(); break;
       case 4: this.settings.toggleSong(); break;
       case 5: this.settings.toggleSound(); break;
-      case 6: this.toggleMenu(); break;
+      case 6: if (this.settings.cycleBoard) this.settings.cycleBoard(1); break;
+      case 7: this.toggleMenu(); break;
     }
     this._redrawMenu();
   }
@@ -153,13 +154,14 @@ export class BoardHud {
       `Horizon Tilt:   ${tiltStr}`,
       `Surf Dub Track: ${songStr}`,
       `Master Sound:   ${soundStr}`,
+      `Board Quiver:   ${this.settings.getBoardSpec ? this.settings.getBoardSpec().shortName : 'Default'}`,
       'Close Menu',
     ];
 
     ctx.textAlign = 'left';
     ctx.font = 'bold 20px monospace';
     rows.forEach((row, idx) => {
-      const y = 86 + idx * 40;
+      const y = 80 + idx * 36;
       if (idx === this.selectedIndex) {
         ctx.fillStyle = '#061f38';
         ctx.fillRect(34, y - 24, 592, 33);
@@ -244,14 +246,15 @@ export class BoardHud {
 
     ctx.font = '15px monospace';
     ctx.fillStyle = '#385d70';
-    ctx.fillText(`${this.settings.getWavePresetName()} | 6'6" Quad`, 256, 162);
+    ctx.fillText(`${this.settings.getWavePresetName()} | ${this.settings.getBoardSpec ? this.settings.getBoardSpec().shortName : 'Board'}`, 256, 162);
     this._hudTex.needsUpdate = true;
   }
 
   update(delta) {
     if (!this.supBoard) return;
     const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.supBoard.yaw);
-    const offset = new THREE.Vector3(0, 0.22, -0.84).applyQuaternion(qYaw);
+    const noseZ = (this.settings && this.settings.getBoardSpec) ? this.settings.getBoardSpec().hudOffsetZ : -0.84;
+    const offset = new THREE.Vector3(0, 0.22, noseZ).applyQuaternion(qYaw);
     this.group.position.copy(this.supBoard.position).add(offset);
     this.group.quaternion.copy(qYaw);
 

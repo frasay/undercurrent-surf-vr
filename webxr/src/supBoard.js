@@ -1,3 +1,4 @@
+import { buildQuiverBoardMeshGroup } from './boardBuilder.js';
 import * as THREE from 'three';
 
 function clamp(v, lo, hi) {
@@ -77,6 +78,15 @@ export class SupBoard {
     this._buoyCooldown = 0.0;
 
     this._buildVisual();
+    this._activeBoardId = this.settings ? this.settings.selectedBoardId : null;
+    this._isFinlessDrift = this._activeBoardId === 'alaia-54';
+    if (this.settings && this.settings.onChange) {
+      this.settings.onChange(() => {
+        if (this.settings.selectedBoardId && this.settings.selectedBoardId !== this._activeBoardId) {
+          this.applyBoardSpec(this.settings.getBoardSpec());
+        }
+      });
+    }
     this._buildWakeSpray();
     this.resetToLineup();
 
@@ -423,6 +433,30 @@ export class SupBoard {
   _applyVisualTransform() {
     this.group.rotation.set(0, this.yaw, 0);
     this.visualRoot.rotation.set(this.visualPitch, 0, this.visualRoll);
+  }
+
+  applyBoardSpec(spec) {
+    if (!spec) return;
+    this._activeBoardId = spec.id;
+    this.boardLength = spec.length;
+    this.boardWidth = spec.width;
+    if (spec.physics) {
+      this.gravitySlopeGain = spec.physics.gravitySlopeGain;
+      this.planingBoostGain = spec.physics.planingBoostGain;
+      this.forwardDragCoeff = spec.physics.forwardDragCoeff;
+      this.finLateralGrip = spec.physics.finLateralGrip;
+      this.carveTurnGain = spec.physics.carveTurnGain;
+      this.yawDamping = spec.physics.yawDamping;
+      this.maxSurfSpeed = spec.physics.maxSurfSpeed;
+      this._isFinlessDrift = Boolean(spec.physics.finlessDrift);
+    }
+    for (let i = this.visualRoot.children.length - 1; i >= 0; i--) {
+      const child = this.visualRoot.children[i];
+      if (child !== this._wakeMesh) {
+        this.visualRoot.remove(child);
+      }
+    }
+    this.visualRoot.add(buildQuiverBoardMeshGroup(spec));
   }
 
   _buildVisual() {
